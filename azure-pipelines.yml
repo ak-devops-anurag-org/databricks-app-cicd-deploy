@@ -1,0 +1,58 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  SERVICE_CONNECTION: 'sc-azure-dbx-poc'
+  CI_SP_CLIENT_ID: '246cfd43-77c5-4c63-8f77-d6a19a3876ec'
+
+stages:
+  - stage: Validate
+    displayName: 'CI - Validate Bundle'
+    jobs:
+      - job: ValidateBundle
+        steps:
+          - script: |
+              curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+              databricks -v
+            displayName: 'Install Databricks CLI'
+
+          - task: AzureCLI@2
+            displayName: 'Validate DAB'
+            inputs:
+              azureSubscription: $(SERVICE_CONNECTION)
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                databricks bundle validate -t dev --var="ci_sp_client_id=$(CI_SP_CLIENT_ID)"
+
+  - stage: DeployDev
+    displayName: 'CD - Deploy Node API to Dev'
+    dependsOn: Validate
+    condition: succeeded()
+    jobs:
+      - deployment: DeployAppDev
+        environment: 'dev'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - script: |
+                    curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+                  displayName: 'Install Databricks CLI'
+
+                - task: AzureCLI@2
+                  displayName: 'Deploy & Roll Out App'
+                  inputs:
+                    azureSubscription: $(SERVICE_CONNECTION)
+                    scriptType: 'bash'
+                    scriptLocation: 'inlineScript'
+                    inlineScript: |
+                      databricks bundle deploy -t dev --var="ci_sp_client_id=$(CI_SP_CLIENT_ID)"
+                      databricks bundle run node_api_app -t dev --var="ci_sp_client_id=$(CI_SP_CLIENT_ID)"

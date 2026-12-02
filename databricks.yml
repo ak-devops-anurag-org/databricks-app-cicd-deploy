@@ -1,0 +1,29 @@
+bundle:
+  name: dbx-node-api-poc
+
+sync:
+  exclude:
+    - node_modules/
+    - azure-pipelines.yml
+    - .git/
+
+variables:
+  ci_sp_client_id:
+    default: "246cfd43-77c5-4c63-8f77-d6a19a3876ec"
+
+resources:
+  apps:
+    node_api_app:
+      name: "node-api-poc-${bundle.target}"
+      description: "Node.js API deployed via Azure DevOps"
+      source_code_path: .
+      permissions:
+        - service_principal_name: ${var.ci_sp_client_id}
+          level: CAN_MANAGE
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://<WORKSPACE_URL>
