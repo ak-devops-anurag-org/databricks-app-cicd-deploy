@@ -9,7 +9,7 @@ sync:
 
 variables:
   ci_sp_client_id:
-    default: "246cfd43-77c5-4c63-8f77-d6a19a3876ec"
+    default: "eb06b174-1c8e-425c-b65d-4ad3a737787f"
 
 resources:
   apps:
@@ -26,4 +26,4 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://<WORKSPACE_URL>
+      host: https://adb-7405610594730783.3.azuredatabricks.net

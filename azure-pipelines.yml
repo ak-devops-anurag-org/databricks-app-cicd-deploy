@@ -7,8 +7,8 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  SERVICE_CONNECTION: 'sc-azure-dbx-poc'
-  CI_SP_CLIENT_ID: '246cfd43-77c5-4c63-8f77-d6a19a3876ec'
+  SERVICE_CONNECTION: 'sc-dbx-app-deploy'
+  CI_SP_CLIENT_ID: 'eb06b174-1c8e-425c-b65d-4ad3a737787f'
 
 stages:
   - stage: Validate
