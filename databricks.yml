@@ -1,3 +1,4 @@
+# Databricks uses this name to create a hidden folder in your workspace where it uploads your code and tracks deployment state (similar to a Terraform state file).
 bundle:
   name: dbx-node-api-poc
 
@@ -6,6 +7,7 @@ sync:
     - node_modules/
     - azure-pipelines.yml
     - .git/
+    - README.md
 
 variables:
   ci_sp_client_id:
@@ -16,10 +18,15 @@ resources:
     node_api_app:
       name: "node-api-poc-${bundle.target}"
       description: "Node.js API deployed via Azure DevOps"
+      # compute_size: LARGE  # MEDIUM (default - 2 vCPU, 6 GB RAM, 0.5 DBU/hr), LARGE (4/16), XLARGE (8/32)
       source_code_path: .
       permissions:
         - service_principal_name: ${var.ci_sp_client_id}
-          level: CAN_MANAGE
+          level: CAN_MANAGE    # CAN_USE and CAN_MANAGE - only supported levels for service principals. CAN_MANAGE is required to run jobs and manage clusters.
+        - group_name: "users"            # All workspace users can use the app
+          level: CAN_USE
+        - user_name: "teammate@domain.com"
+          level: CAN_USE
 
 targets:
   dev:
